@@ -45,7 +45,7 @@ public final class PrototypeRegistry {
 
 	public <T extends IPrototype> void readPrototypes(final FileHandle fh, final Class<T> clazz)
 			throws StreamReadException, DatabindException, IOException {
-		final Map<String, T> read = WandererConstants.MAPPER.readValue(fh.read(),
+		final Map<String, T> read = JsonUtils.MAPPER.readValue(fh.read(),
 				TypeFactory.defaultInstance().constructMapType(Hashtable.class, String.class, clazz));
 		this.putAll(read);
 	}
@@ -63,7 +63,7 @@ public final class PrototypeRegistry {
 
 	private void loadAliases() throws IOException {
 		final ObjectNode aliasesNode =
-				(ObjectNode) WandererConstants.MAPPER.readTree(Gdx.files.internal("prototypes/aliases.json").read());
+				(ObjectNode) JsonUtils.MAPPER.readTree(Gdx.files.internal("prototypes/aliases.json").read());
 		final Iterator<Entry<String, JsonNode>> aliasesNodeIterator = aliasesNode.fields();
 
 		Entry<String, JsonNode> e;

@@ -579,7 +579,7 @@ public class Wanderer extends ApplicationDelegate {
 		final Save save = this.saveStateless();
 
 		try (OutputStream out = dest.write(false)) {
-			WandererConstants.SAVE_MAPPER.writeValue(out, save);
+			JsonUtils.SAVE_MAPPER.writeValue(out, save);
 		}
 	}
 
@@ -604,7 +604,7 @@ public class Wanderer extends ApplicationDelegate {
 
 		final Array<ObjectNode> ents = new Array<>(this.entities.size);
 		for (final AbstractEntity e : this.entities) {
-			final ObjectNode n = WandererConstants.SAVE_MAPPER.createObjectNode();
+			final ObjectNode n = JsonUtils.SAVE_MAPPER.createObjectNode();
 			e.writeState(n);
 			ents.add(n);
 		}
@@ -614,7 +614,7 @@ public class Wanderer extends ApplicationDelegate {
 
 	public void loadStateless(final FileHandle src) throws IOException {
 		try (InputStream in = src.read()) {
-			final Save sav = WandererConstants.SAVE_MAPPER.readValue(in, Save.class);
+			final Save sav = JsonUtils.SAVE_MAPPER.readValue(in, Save.class);
 			final MapW map = sav.getMap();
 			this.setTimeOfDay(sav.getTime());
 			this.loadMap(map);
@@ -654,7 +654,7 @@ public class Wanderer extends ApplicationDelegate {
 
 	public MapW loadMapFragment(final FileHandle fh) throws ReflectiveOperationException {
 		try (InputStream in = fh.read()) {
-			final MapW map = WandererConstants.MAPPER.readValue(in, MapW.class);
+			final MapW map = JsonUtils.MAPPER.readValue(in, MapW.class);
 			this.loadMapFragment(map);
 			return map;
 		} catch (final IOException e) {
@@ -668,6 +668,7 @@ public class Wanderer extends ApplicationDelegate {
 		for (final ObjectNode n : map.getEntities()) {
 			AbstractEntity ent = null;
 			final Class<?> cls = Class.forName(n.get("@class").asText());
+
 			for (final Constructor<?> c : cls.getConstructors()) {
 				if (c.getParameterTypes().length == 2 && c.getParameterTypes()[0] == Wanderer.class
 						&& IPrototype.class.isAssignableFrom(c.getParameterTypes()[1])) {
@@ -677,6 +678,7 @@ public class Wanderer extends ApplicationDelegate {
 								cls);
 						continue;
 					}
+
 					ent = (AbstractEntity) c.newInstance(this,
 							PrototypeRegistry.getInstance().get(n.get("prototype").asText()));
 					break;
@@ -685,12 +687,15 @@ public class Wanderer extends ApplicationDelegate {
 					break;
 				}
 			}
+
 			if (ent == null) {
 				throw new IllegalStateException("Couldn't deserialize entity " + n.toPrettyString());
 			}
+
 			ent.readState(n);
 			this.addEntity(ent);
 		}
+
 		if (map.getClans() != null) {
 			this.clans.addAll(map.getClans());
 		}
@@ -698,7 +703,7 @@ public class Wanderer extends ApplicationDelegate {
 
 	public void startCinematic(final FileHandle fh) throws IOException {
 		final List<CinematicData> datas =
-				WandererConstants.MAPPER.readValue(fh.read(), new TypeReference<List<CinematicData>>() {
+				JsonUtils.MAPPER.readValue(fh.read(), new TypeReference<List<CinematicData>>() {
 				});
 		this.startCinematic(datas);
 	}

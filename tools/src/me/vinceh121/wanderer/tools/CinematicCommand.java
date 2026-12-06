@@ -166,7 +166,11 @@ public class CinematicCommand implements Callable<Integer> {
 		p.waitFor();
 
 		final StringWriter str = new StringWriter();
-		new InputStreamReader(p.getInputStream()).transferTo(str);
+
+		try (final InputStreamReader is = new InputStreamReader(p.getInputStream())) {
+			is.transferTo(str);
+		}
+
 		return str.toString();
 	}
 }

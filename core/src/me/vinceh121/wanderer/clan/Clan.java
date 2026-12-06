@@ -11,13 +11,13 @@ import com.fasterxml.jackson.databind.node.ObjectNode;
 
 import me.vinceh121.wanderer.ID;
 import me.vinceh121.wanderer.ISaveable;
-import me.vinceh121.wanderer.WandererConstants;
+import me.vinceh121.wanderer.JsonUtils;
 
 public class Clan implements ISaveable {
 	private ID id = new ID();
 	private String name;
 	private Color color = Color.WHITE;
-	private int energy, maxEnergy;
+	private float energy, maxEnergy;
 	/**
 	 * Contains player, buildings and island ids
 	 */
@@ -57,19 +57,19 @@ public class Clan implements ISaveable {
 		this.color = color;
 	}
 
-	public int getEnergy() {
+	public float getEnergy() {
 		return this.energy;
 	}
 
-	public void setEnergy(final int energy) {
+	public void setEnergy(final float energy) {
 		this.energy = energy;
 	}
 
-	public int getMaxEnergy() {
+	public float getMaxEnergy() {
 		return this.maxEnergy;
 	}
 
-	public void setMaxEnergy(final int maxEnergy) {
+	public void setMaxEnergy(final float maxEnergy) {
 		this.maxEnergy = maxEnergy;
 	}
 
@@ -134,7 +134,7 @@ public class Clan implements ISaveable {
 	public void readState(final ObjectNode node) {
 		this.id = new ID(node.get("id").asInt());
 		this.setName(node.get("name").asText());
-		this.setColor(WandererConstants.MAPPER.convertValue(node.get("color"), Color.class));
+		this.setColor(JsonUtils.MAPPER.convertValue(node.get("color"), Color.class));
 		this.setEnergy(node.get("energy").asInt());
 		this.setMaxEnergy(node.get("maxEnergy").asInt());
 
