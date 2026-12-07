@@ -17,7 +17,8 @@ public class EnergyBar extends Widget {
 		.get("orig/if_ebar.n/clan_energy_rightclan_energy_right_alpha.ktx", Texture.class);
 	private static final Texture TEX_BAR =
 			WandererConstants.ASSET_MANAGER.get("orig/if_ebar.n/texturenone.ktx", Texture.class);
-	private int segmentCount = 5, value = 0, maxValue = 100;
+	private int segmentCount = 5;
+	private float value = 0, maxValue = 100;
 	private Clan clan;
 
 	@Override
@@ -75,19 +76,19 @@ public class EnergyBar extends Widget {
 		this.segmentCount = segmentCount;
 	}
 
-	public int getValue() {
+	public float getValue() {
 		return this.value;
 	}
 
-	public void setValue(final int value) {
+	public void setValue(final float value) {
 		this.value = value;
 	}
 
-	public int getMaxValue() {
+	public float getMaxValue() {
 		return this.maxValue;
 	}
 
-	public void setMaxValue(final int maxValue) {
+	public void setMaxValue(final float maxValue) {
 		this.maxValue = maxValue;
 	}
 
@@ -100,6 +101,6 @@ public class EnergyBar extends Widget {
 	}
 
 	public void updateSegments() {
-		this.segmentCount = this.maxValue / 10;
+		this.segmentCount = (int) (this.maxValue / 10);
 	}
 }
