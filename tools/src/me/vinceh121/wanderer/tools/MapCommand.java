@@ -12,6 +12,8 @@ import java.util.Map;
 import java.util.concurrent.Callable;
 
 import com.badlogic.gdx.graphics.Color;
+import com.badlogic.gdx.math.Matrix4;
+import com.badlogic.gdx.math.Vector3;
 import com.badlogic.gdx.utils.Array;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -24,7 +26,6 @@ import me.vinceh121.n2ae.script.SelCommandCall;
 import me.vinceh121.n2ae.script.tcl.TCLParser;
 import me.vinceh121.wanderer.JsonUtils;
 import me.vinceh121.wanderer.MapW;
-import me.vinceh121.wanderer.PrototypeRegistry;
 import me.vinceh121.wanderer.clan.Amicability;
 import me.vinceh121.wanderer.clan.Clan;
 import picocli.CommandLine.Command;
@@ -32,13 +33,13 @@ import picocli.CommandLine.Option;
 
 @Command(name = "map", description = { "Converts PN map fragments to Wanderer map fragments" })
 public class MapCommand implements Callable<Integer> {
-	@Option(names = { "-i", "--input" })
+	@Option(names = { "-i", "--input" }, required = true)
 	private File input;
 
-	@Option(names = { "-o", "--output" })
+	@Option(names = { "-o", "--output" }, required = true)
 	private File output;
 
-	@Option(names = { "-m", "--model" })
+	@Option(names = { "-m", "--model" }, required = true)
 	private File model;
 
 	private Clan currentClan;
@@ -49,26 +50,24 @@ public class MapCommand implements Callable<Integer> {
 	public Integer call() throws Exception {
 		final ObjectMapper mapper = JsonUtils.MAPPER;
 
-		Files.list(Path.of(".", "assets", "prototypes"))
-			.filter(p -> !p.getFileName().toString().equals("aliases.json"))
-			.map(p -> {
-				try {
-					return (ObjectNode) mapper.readTree(Files.readAllBytes(p));
-				} catch (IOException e) {
-					throw new RuntimeException(e);
-				}
-			})
-			.forEach(o -> {
-				o.fieldNames().forEachRemaining(s -> {
-					prototypes.put(s, (ObjectNode) o.get(s));
+		Files.list(Path.of(".", "assets", "prototypes")).filter(p -> !p.getFileName().toString().equals("aliases.json"))
+				.map(p -> {
+					try {
+						return (ObjectNode) mapper.readTree(Files.readAllBytes(p));
+					} catch (IOException e) {
+						throw new RuntimeException(e);
+					}
+				}).forEach(o -> {
+					o.fieldNames().forEachRemaining(s -> {
+						prototypes.put(s, (ObjectNode) o.get(s));
+					});
 				});
-			});
 		;
 
-		final Map<String, String> aliases =
-				mapper.readValue(Files.readAllBytes(Path.of(".", "assets", "prototypes", "aliases.json")),
-						new TypeReference<Map<String, String>>() {
-						});
+		final Map<String, String> aliases = mapper.readValue(
+				Files.readAllBytes(Path.of(".", "assets", "prototypes", "aliases.json")),
+				new TypeReference<Map<String, String>>() {
+				});
 
 		for (final String alias : aliases.keySet()) {
 			this.prototypes.put(alias, this.prototypes.get(alias));
@@ -159,9 +158,7 @@ public class MapCommand implements Callable<Integer> {
 				break;
 			case "setclancolor":
 				this.currentClan.setColor(new Color((float) cmdClass.getArguments()[0],
-						(float) cmdClass.getArguments()[1],
-						(float) cmdClass.getArguments()[2],
-						0));
+						(float) cmdClass.getArguments()[1], (float) cmdClass.getArguments()[2], 0));
 				break;
 			case "setasuser":
 			case "setnoticeenergy":
@@ -177,10 +174,27 @@ public class MapCommand implements Callable<Integer> {
 	private void buildVehicle(Iterator<ICommandCall> iterator, MapW map, ClassCommandCall createCall) {
 		final String prototypeKey = (String) createCall.getArguments()[0];
 		final String symbolicName = (String) createCall.getArguments()[1];
-		
+
 		if (!this.prototypes.containsKey(prototypeKey)) {
 			System.out.println("Unknown prototype %s with symbolic name %s".formatted(prototypeKey, symbolicName));
+
+			while (iterator.hasNext()) {
+				final ICommandCall cmdCall = iterator.next();
+
+				if (cmdCall instanceof SelCommandCall selCall && selCall.getPath().equals("..")) {
+					return;
+				}
+			}
+
+			return;
+		} else {
+			System.out.println("%s %s".formatted(prototypeKey, symbolicName));
 		}
+		
+		final ObjectNode prototype = this.prototypes.get(prototypeKey);
+		final ObjectNode entityState = JsonUtils.SAVE_MAPPER.createObjectNode();
+		
+		final Matrix4 transform = new Matrix4();
 
 		while (iterator.hasNext()) {
 			final ICommandCall cmdCall = iterator.next();
@@ -190,8 +204,19 @@ public class MapCommand implements Callable<Integer> {
 			}
 
 			final ClassCommandCall cmdClass = (ClassCommandCall) cmdCall;
-			
+
 			System.out.println("\t" + cmdClass.getPrototype().getName());
+			
+			switch (cmdClass.getPrototype().getName()) {
+			case "setposition":
+				transform.setTranslation((float) cmdClass.getArguments()[0], (float) cmdClass.getArguments()[1], (float) cmdClass.getArguments()[2]);
+				break;
+			case "setdirection":
+				transform.rotateTowardDirection(new Vector3((float) cmdClass.getArguments()[0], (float) cmdClass.getArguments()[1], (float) cmdClass.getArguments()[2]), Vector3.Y);
+				break;
+			}
 		}
+
+		entityState.putPOJO("transform", transform);
 	}
 }
