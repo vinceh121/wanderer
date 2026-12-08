@@ -8,7 +8,9 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.HashMap;
 import java.util.Iterator;
+import java.util.List;
 import java.util.Map;
+import java.util.Map.Entry;
 import java.util.concurrent.Callable;
 
 import com.badlogic.gdx.graphics.Color;
@@ -24,10 +26,15 @@ import me.vinceh121.n2ae.script.ICommandCall;
 import me.vinceh121.n2ae.script.NOBClazz;
 import me.vinceh121.n2ae.script.SelCommandCall;
 import me.vinceh121.n2ae.script.tcl.TCLParser;
+import me.vinceh121.wanderer.IPrototype;
 import me.vinceh121.wanderer.JsonUtils;
 import me.vinceh121.wanderer.MapW;
+import me.vinceh121.wanderer.building.IslandPrototype;
+import me.vinceh121.wanderer.building.LighthousePrototype;
+import me.vinceh121.wanderer.character.CharacterPrototype;
 import me.vinceh121.wanderer.clan.Amicability;
 import me.vinceh121.wanderer.clan.Clan;
+import me.vinceh121.wanderer.entity.PropPrototype;
 import picocli.CommandLine.Command;
 import picocli.CommandLine.Option;
 
@@ -44,12 +51,21 @@ public class MapCommand implements Callable<Integer> {
 
 	private Clan currentClan;
 
-	private final Map<String, ObjectNode> prototypes = new HashMap<>();
+	private final Map<String, Prototype> prototypes = new HashMap<>();
 
 	@Override
 	public Integer call() throws Exception {
 		final ObjectMapper mapper = JsonUtils.MAPPER;
 
+		for (Entry<String, ? extends Class<? extends IPrototype>> entry : List.of(
+				Map.entry("prototypes/lighthouses.json", LighthousePrototype.class),
+				Map.entry("prototypes/islands.json", IslandPrototype.class),
+				Map.entry("prototypes/characters.json", CharacterPrototype.class),
+				Map.entry("prototypes/props.json", PropPrototype.class)
+			)) {
+			
+		}
+		
 		Files.list(Path.of(".", "assets", "prototypes")).filter(p -> !p.getFileName().toString().equals("aliases.json"))
 				.map(p -> {
 					try {
@@ -219,4 +235,6 @@ public class MapCommand implements Callable<Integer> {
 
 		entityState.putPOJO("transform", transform);
 	}
+
+	private record Prototype(Class<? extends IPrototype> cls, ObjectNode node) {}
 }
