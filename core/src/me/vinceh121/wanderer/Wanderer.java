@@ -608,7 +608,9 @@ public class Wanderer extends ApplicationDelegate {
 			e.writeState(n);
 			ents.add(n);
 		}
+
 		mapW.setEntities(ents);
+
 		return mapW;
 	}
 

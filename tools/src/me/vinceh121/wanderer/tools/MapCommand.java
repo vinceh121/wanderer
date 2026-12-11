@@ -18,6 +18,7 @@ import com.badlogic.gdx.math.Matrix4;
 import com.badlogic.gdx.math.Vector3;
 import com.badlogic.gdx.utils.Array;
 import com.fasterxml.jackson.core.type.TypeReference;
+import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 
@@ -58,27 +59,17 @@ public class MapCommand implements Callable<Integer> {
 		final ObjectMapper mapper = JsonUtils.MAPPER;
 
 		for (Entry<String, ? extends Class<? extends IPrototype>> entry : List.of(
-				Map.entry("prototypes/lighthouses.json", LighthousePrototype.class),
-				Map.entry("prototypes/islands.json", IslandPrototype.class),
-				Map.entry("prototypes/characters.json", CharacterPrototype.class),
-				Map.entry("prototypes/props.json", PropPrototype.class)
-			)) {
-			
+				Map.entry("assets/prototypes/lighthouses.json", LighthousePrototype.class),
+				Map.entry("assets/prototypes/islands.json", IslandPrototype.class),
+				Map.entry("assets/prototypes/characters.json", CharacterPrototype.class),
+				Map.entry("assets/prototypes/props.json", PropPrototype.class))) {
+			final ObjectNode node = (ObjectNode) mapper.readTree(Files.readAllBytes(Path.of(entry.getKey())));
+
+			for (Entry<String, JsonNode> property : node.properties()) {
+				this.prototypes.put(property.getKey(),
+						new Prototype(entry.getValue(), (ObjectNode) property.getValue()));
+			}
 		}
-		
-		Files.list(Path.of(".", "assets", "prototypes")).filter(p -> !p.getFileName().toString().equals("aliases.json"))
-				.map(p -> {
-					try {
-						return (ObjectNode) mapper.readTree(Files.readAllBytes(p));
-					} catch (IOException e) {
-						throw new RuntimeException(e);
-					}
-				}).forEach(o -> {
-					o.fieldNames().forEachRemaining(s -> {
-						prototypes.put(s, (ObjectNode) o.get(s));
-					});
-				});
-		;
 
 		final Map<String, String> aliases = mapper.readValue(
 				Files.readAllBytes(Path.of(".", "assets", "prototypes", "aliases.json")),
@@ -86,7 +77,7 @@ public class MapCommand implements Callable<Integer> {
 				});
 
 		for (final String alias : aliases.keySet()) {
-			this.prototypes.put(alias, this.prototypes.get(alias));
+			this.prototypes.put(alias, this.prototypes.get(aliases.get(alias)));
 		}
 
 		final TCLParser parser = new TCLParser();
@@ -130,7 +121,9 @@ public class MapCommand implements Callable<Integer> {
 			}
 		}
 
-		return null;
+		JsonUtils.SAVE_MAPPER.writeValue(this.output, map);
+
+		return 0;
 	}
 
 	private void buildClan(Iterator<ICommandCall> iterator, MapW map) {
@@ -206,35 +199,44 @@ public class MapCommand implements Callable<Integer> {
 		} else {
 			System.out.println("%s %s".formatted(prototypeKey, symbolicName));
 		}
-		
-		final ObjectNode prototype = this.prototypes.get(prototypeKey);
+
+		final Prototype prototype = this.prototypes.get(prototypeKey);
 		final ObjectNode entityState = JsonUtils.SAVE_MAPPER.createObjectNode();
-		
+		entityState.put("@class", prototype.cls().getCanonicalName());
+
 		final Matrix4 transform = new Matrix4();
 
 		while (iterator.hasNext()) {
 			final ICommandCall cmdCall = iterator.next();
 
 			if (cmdCall instanceof SelCommandCall selCall && selCall.getPath().equals("..")) {
-				return;
+				break;
 			}
 
 			final ClassCommandCall cmdClass = (ClassCommandCall) cmdCall;
 
-			System.out.println("\t" + cmdClass.getPrototype().getName());
-			
 			switch (cmdClass.getPrototype().getName()) {
 			case "setposition":
-				transform.setTranslation((float) cmdClass.getArguments()[0], (float) cmdClass.getArguments()[1], (float) cmdClass.getArguments()[2]);
+				transform.setTranslation((float) cmdClass.getArguments()[0], (float) cmdClass.getArguments()[1],
+						(float) cmdClass.getArguments()[2]);
 				break;
 			case "setdirection":
-				transform.rotateTowardDirection(new Vector3((float) cmdClass.getArguments()[0], (float) cmdClass.getArguments()[1], (float) cmdClass.getArguments()[2]), Vector3.Y);
+				transform.rotateTowardDirection(new Vector3((float) cmdClass.getArguments()[0],
+						(float) cmdClass.getArguments()[1], (float) cmdClass.getArguments()[2]), Vector3.Y);
+				break;
+			default:
+				System.out.print("U");
 				break;
 			}
+
+			System.out.println("\t" + cmdClass.getPrototype().getName());
 		}
 
 		entityState.putPOJO("transform", transform);
+
+		map.getEntities().add(entityState);
 	}
 
-	private record Prototype(Class<? extends IPrototype> cls, ObjectNode node) {}
+	private record Prototype(Class<? extends IPrototype> cls, ObjectNode node) {
+	}
 }
