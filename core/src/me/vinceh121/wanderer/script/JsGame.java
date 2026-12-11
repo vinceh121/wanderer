@@ -19,9 +19,9 @@ import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.math.Vector3;
 
 import me.vinceh121.wanderer.IPrototype;
+import me.vinceh121.wanderer.JsonUtils;
 import me.vinceh121.wanderer.PrototypeRegistry;
 import me.vinceh121.wanderer.Wanderer;
-import me.vinceh121.wanderer.WandererConstants;
 import me.vinceh121.wanderer.building.AbstractBuildingPrototype;
 import me.vinceh121.wanderer.building.BuildingArtifactEntity;
 import me.vinceh121.wanderer.clan.Amicability;
@@ -82,7 +82,7 @@ public class JsGame {
 	}
 
 	private void setSky(final NativeObject skyRaw) {
-		final SkyProperties sky = WandererConstants.MAPPER.convertValue(skyRaw, SkyProperties.class);
+		final SkyProperties sky = JsonUtils.MAPPER.convertValue(skyRaw, SkyProperties.class);
 		this.game.getGraphicsManager().getSkybox().setSkyProperties(sky);
 	}
 

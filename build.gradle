@@ -236,9 +236,11 @@ project(":tools") {
 
 	dependencies {
 		api project(":core")
+		api project(":desktop")
 
 		api "info.picocli:picocli:4.7.1"
-		api "me.vinceh121.wanderer:nebula2-assets-extractor:0.5.0-SNAPSHOT"
+		api "me.vinceh121.wanderer:nebula2-assets-extractor:1.3.0-rc9"
+		api "com.badlogicgames.gdx:gdx-backend-headless:$gdxVersion"
 	}
 }
 
@@ -258,7 +260,7 @@ project(":launcher") {
 
 
 	dependencies {
-		api "me.vinceh121.wanderer:nebula2-assets-extractor:0.5.0-SNAPSHOT"
+		api "me.vinceh121.wanderer:nebula2-assets-extractor:1.3.0-rc9"
 		api "org.apache.logging.log4j:log4j-core:$log4jVersion"
 		api "org.apache.logging.log4j:log4j-slf4j2-impl:$log4jVersion"
 	}

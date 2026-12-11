@@ -12,15 +12,9 @@ import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g3d.Model;
 import com.badlogic.gdx.utils.JsonReader;
 import com.badlogic.gdx.utils.JsonValue;
-import com.fasterxml.jackson.core.JsonParser;
-import com.fasterxml.jackson.databind.MapperFeature;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.databind.SerializationFeature;
-import com.fasterxml.jackson.databind.json.JsonMapper;
 
 import me.vinceh121.wanderer.glx.GLBModelLoader;
 import me.vinceh121.wanderer.glx.GLTFModelLoader;
-import me.vinceh121.wanderer.json.WandererJsonModule;
 import me.vinceh121.wanderer.platform.audio.AudioSystem3D;
 import me.vinceh121.wanderer.platform.audio.Sound3D;
 import me.vinceh121.wanderer.platform.audio.Sound3DLoader;
@@ -32,7 +26,6 @@ public final class WandererConstants {
 	private static final Logger LOG = LogManager.getLogger(WandererConstants.class);
 	public static final AssetManager ASSET_MANAGER = new AssetManager(new AssetFileHandleResolver());
 	public static final TextureParameter MIPMAPS = new TextureParameter();
-	public static final ObjectMapper MAPPER = new ObjectMapper(), SAVE_MAPPER;
 	public static final AudioSystem3D AUDIO = (AudioSystem3D) Gdx.audio;
 	public static final Texture BLACK_PIXEL;
 
@@ -63,24 +56,6 @@ public final class WandererConstants {
 	}
 
 	static {
-		WandererJsonModule.registerModules(WandererConstants.MAPPER);
-		WandererConstants.MAPPER.enable(JsonParser.Feature.ALLOW_COMMENTS);
-
-		SAVE_MAPPER = JsonMapper.builder().enable(MapperFeature.USE_STATIC_TYPING).build();
-//		SAVE_MAPPER.activateDefaultTyping(BasicPolymorphicTypeValidator.builder().allowIfSubType(new TypeMatcher() {
-//			@Override
-//			public boolean match(MapperConfig<?> config, Class<?> clazz) {
-//				return clazz.getCanonicalName().startsWith("me.vinceh121.wanderer");
-//			}
-//		})
-//			.allowIfSubType(Array.class)
-//			.allowIfSubType(Matrix4.class)
-//			.allowIfSubType(Quaternion.class)
-//			.allowIfSubType(Vector3.class)
-//			.build(), DefaultTyping.NON_FINAL, As.PROPERTY);
-		WandererJsonModule.registerModules(WandererConstants.SAVE_MAPPER);
-		WandererConstants.SAVE_MAPPER.disable(SerializationFeature.FAIL_ON_EMPTY_BEANS);
-
 		// need to do this so Log4J can choose the
 		// actual log level
 		WandererConstants.ASSET_MANAGER.getLogger().setLevel(com.badlogic.gdx.utils.Logger.DEBUG);
