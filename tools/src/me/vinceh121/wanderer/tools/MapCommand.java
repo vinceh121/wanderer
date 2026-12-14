@@ -2,7 +2,6 @@ package me.vinceh121.wanderer.tools;
 
 import java.io.File;
 import java.io.FileInputStream;
-import java.io.IOException;
 import java.io.InputStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -27,15 +26,15 @@ import me.vinceh121.n2ae.script.ICommandCall;
 import me.vinceh121.n2ae.script.NOBClazz;
 import me.vinceh121.n2ae.script.SelCommandCall;
 import me.vinceh121.n2ae.script.tcl.TCLParser;
-import me.vinceh121.wanderer.IPrototype;
 import me.vinceh121.wanderer.JsonUtils;
 import me.vinceh121.wanderer.MapW;
-import me.vinceh121.wanderer.building.IslandPrototype;
-import me.vinceh121.wanderer.building.LighthousePrototype;
-import me.vinceh121.wanderer.character.CharacterPrototype;
+import me.vinceh121.wanderer.building.Island;
+import me.vinceh121.wanderer.building.Lighthouse;
+import me.vinceh121.wanderer.character.CharacterW;
 import me.vinceh121.wanderer.clan.Amicability;
 import me.vinceh121.wanderer.clan.Clan;
-import me.vinceh121.wanderer.entity.PropPrototype;
+import me.vinceh121.wanderer.entity.AbstractEntity;
+import me.vinceh121.wanderer.entity.Prop;
 import picocli.CommandLine.Command;
 import picocli.CommandLine.Option;
 
@@ -58,11 +57,11 @@ public class MapCommand implements Callable<Integer> {
 	public Integer call() throws Exception {
 		final ObjectMapper mapper = JsonUtils.MAPPER;
 
-		for (Entry<String, ? extends Class<? extends IPrototype>> entry : List.of(
-				Map.entry("assets/prototypes/lighthouses.json", LighthousePrototype.class),
-				Map.entry("assets/prototypes/islands.json", IslandPrototype.class),
-				Map.entry("assets/prototypes/characters.json", CharacterPrototype.class),
-				Map.entry("assets/prototypes/props.json", PropPrototype.class))) {
+		for (Entry<String, ? extends Class<? extends AbstractEntity>> entry : List.of(
+				Map.entry("assets/prototypes/lighthouses.json", Lighthouse.class),
+				Map.entry("assets/prototypes/islands.json", Island.class),
+				Map.entry("assets/prototypes/characters.json", CharacterW.class),
+				Map.entry("assets/prototypes/props.json", Prop.class))) {
 			final ObjectNode node = (ObjectNode) mapper.readTree(Files.readAllBytes(Path.of(entry.getKey())));
 
 			for (Entry<String, JsonNode> property : node.properties()) {
@@ -203,6 +202,7 @@ public class MapCommand implements Callable<Integer> {
 		final Prototype prototype = this.prototypes.get(prototypeKey);
 		final ObjectNode entityState = JsonUtils.SAVE_MAPPER.createObjectNode();
 		entityState.put("@class", prototype.cls().getCanonicalName());
+		entityState.put("prototype", prototypeKey);
 
 		final Matrix4 transform = new Matrix4();
 
@@ -221,8 +221,8 @@ public class MapCommand implements Callable<Integer> {
 						(float) cmdClass.getArguments()[2]);
 				break;
 			case "setdirection":
-				transform.rotateTowardDirection(new Vector3((float) cmdClass.getArguments()[0],
-						(float) cmdClass.getArguments()[1], (float) cmdClass.getArguments()[2]), Vector3.Y);
+				transform.rotate(Vector3.Y, new Vector3((float) cmdClass.getArguments()[0],
+						(float) cmdClass.getArguments()[1], (float) cmdClass.getArguments()[2]));
 				break;
 			default:
 				System.out.print("U");
@@ -237,6 +237,6 @@ public class MapCommand implements Callable<Integer> {
 		map.getEntities().add(entityState);
 	}
 
-	private record Prototype(Class<? extends IPrototype> cls, ObjectNode node) {
+	private record Prototype(Class<? extends AbstractEntity> cls, ObjectNode node) {
 	}
 }

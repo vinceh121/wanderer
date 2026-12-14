@@ -5,6 +5,7 @@ import java.util.Map;
 
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.utils.Array;
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.node.ArrayNode;
 import com.fasterxml.jackson.databind.node.ObjectNode;
@@ -22,6 +23,7 @@ public class Clan implements ISaveable {
 	 * Contains player, buildings and island ids
 	 */
 	private final Array<ID> members = new Array<>();
+	@JsonIgnore // FIXME Clan as ID key (de)serializer
 	private final Map<Clan, Amicability> relationships = new HashMap<>();
 	private Amicability defaultAmicability = Amicability.NEUTRAL;
 
