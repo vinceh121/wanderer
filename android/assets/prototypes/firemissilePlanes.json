@@ -1,0 +1,98 @@
+{
+	"p_shark_cin": {
+		"collisionModel": "orig/p_shark_cin.n/collide.obj",
+		"maxTurboTime": 1.5,
+		"targetSearchDistance": 750,
+		"engineSound": "orig/lib/sound/fetteduese.wav",
+		"turboSound": "orig/lib/sound/fetteduese.wav",
+		"explosionSound": "orig/lib/sound/fetteex2.wav",
+		"normal": {
+			"minSpeed": 40,
+			"maxSpeed": 70,
+			"acceleration": 3.5,
+			"decceleration": 5,
+			"maxPitch": 70,
+			"pitchSpeed": 1.5,
+			"maxYaw": 127,
+			"yawSpeed": 0.8,
+			"maxRoll": 70,
+			"rollTime": 0.4
+		},
+		"turbo": {
+			"minSpeed": 400,
+			"maxSpeed": 400,
+			"acceleration": 2,
+			"decceleration": 5,
+			"maxPitch": 70,
+			"pitchSpeed": 3.5,
+			"maxYaw": 80,
+			"yawSpeed": 3.5,
+			"maxRoll": 70,
+			"rollTime": 3.5
+		},
+		"displayModels": [
+			{
+				"displayModel": "orig/j_scout01.n/wings.obj",
+				"displayTexture": "orig/j_scout01.n/texture_wingnone.ktx",
+				"children": [
+					{
+						"displayModel": "orig/j_scout01.n/aileronl.obj",
+						"displayTexture": "orig/j_scout01.n/texture_wingnone.ktx",
+						"animationChannel": "wingVert",
+						"relativeTransform": {
+							"translation": [
+								-6.154,
+								2.943,
+								0.887
+							],
+							"rotation": [
+								0.0,
+								0.0,
+								0.030538492,
+								-0.9995336
+							],
+							"scale": [
+								1,
+								1,
+								1
+							]
+						}
+					},
+					{
+						"displayModel": "orig/j_scout01.n/aileronr.obj",
+						"displayTexture": "orig/j_scout01.n/texture_wingnone.ktx",
+						"animationChannel": "wingVert",
+						"relativeTransform": {
+							"translation": [
+								6.0,
+								2.943,
+								0.887
+							],
+							"rotation": [
+								0.0,
+								0.0,
+								0.030538514,
+								0.9995336
+							],
+							"scale": [
+								1,
+								1,
+								1
+							]
+						}
+					}
+				]
+			}
+		],
+		"explosionParts": [
+			{
+				"displayModel": "orig/j_scout01.n/debris1.obj",
+				"displayTexture": "orig/j_scout01.n/texturenone.ktx"
+			},
+			{
+				"displayModel": "orig/j_scout01.n/debris2.obj",
+				"displayTexture": "orig/j_scout01.n/texturenone.ktx"
+			}
+		]
+	}
+}

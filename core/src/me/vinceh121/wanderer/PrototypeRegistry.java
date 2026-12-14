@@ -26,6 +26,8 @@ import me.vinceh121.wanderer.building.NavigationTowerPrototype;
 import me.vinceh121.wanderer.character.CharacterPrototype;
 import me.vinceh121.wanderer.entity.PropPrototype;
 import me.vinceh121.wanderer.entity.guntower.MachineGunGuntowerPrototype;
+import me.vinceh121.wanderer.entity.plane.FireMissilePlane;
+import me.vinceh121.wanderer.entity.plane.FireMissilePlanePrototype;
 import me.vinceh121.wanderer.entity.plane.MachineGunPlanePrototype;
 
 public final class PrototypeRegistry {
@@ -59,6 +61,7 @@ public final class PrototypeRegistry {
 				MachineGunGuntowerPrototype.class);
 		this.readPrototypes(Gdx.files.internal("prototypes/machinegunPlanes.json"), MachineGunPlanePrototype.class);
 		this.readPrototypes(Gdx.files.internal("prototypes/navtowers.json"), NavigationTowerPrototype.class);
+		this.readPrototypes(Gdx.files.internal("prototypes/firemissilePlanes.json"), FireMissilePlanePrototype.class);
 	}
 
 	private void loadAliases() throws IOException {
