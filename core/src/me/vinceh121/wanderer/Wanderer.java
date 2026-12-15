@@ -179,7 +179,7 @@ public class Wanderer extends ApplicationDelegate {
 					if (Wanderer.this.getDayDuration() == 15800f) {
 						Wanderer.this.setDayDuration(30f);
 						if (Wanderer.this.cinematicController != null) {
-							Wanderer.this.cinematicController.setRate(500);
+							Wanderer.this.cinematicController.setRate(2);
 						}
 					} else {
 						Wanderer.this.setDayDuration(15800f);

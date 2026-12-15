@@ -27,6 +27,7 @@ import me.vinceh121.wanderer.animation.QuaternionKeyFrame;
 import me.vinceh121.wanderer.animation.Vector3KeyFrame;
 import me.vinceh121.wanderer.cinematic.AudioKeyFrame;
 import me.vinceh121.wanderer.cinematic.CinematicData;
+import me.vinceh121.wanderer.cinematic.DeathKeyFrame;
 import me.vinceh121.wanderer.cinematic.InvisibleKey;
 import me.vinceh121.wanderer.cinematic.LetterBoxFadeOutKey;
 import me.vinceh121.wanderer.cinematic.SubtitleKeyFrame;
@@ -102,7 +103,11 @@ public class CinematicCommand implements Callable<Integer> {
 			}
 		}
 
-		mapper.writerWithDefaultPrettyPrinter().writeValue(System.out, data);
+		if (this.output == null) {
+			mapper.writerWithDefaultPrettyPrinter().writeValue(System.out, data);
+		} else {
+			mapper.writerWithDefaultPrettyPrinter().writeValue(this.output, data);
+		}
 
 		return 0;
 	}
@@ -115,6 +120,7 @@ public class CinematicCommand implements Callable<Integer> {
 		} else if (path.startsWith("lib:")) {
 			return "orig/" + path.replace("lib:", "lib/").toLowerCase();
 		}
+
 		return "orig/" + path.toLowerCase();
 	}
 
@@ -124,6 +130,7 @@ public class CinematicCommand implements Callable<Integer> {
 		// special case for subtitles
 		if (visName.startsWith("book:") && visName.endsWith(".bmp")) {
 			final String text;
+
 			if ("book:nix.bmp".equals(visName)) {
 				text = null;
 			} else if (this.tesseract) {
@@ -150,6 +157,10 @@ public class CinematicCommand implements Callable<Integer> {
 			break;
 		case "visual/normal":
 			data.getActions().addKeyframe(new VisibleKey((float) args[0]));
+			break;
+		case "visual/explode":
+		case "visual/explode2":
+			data.getActions().addKeyframe(new DeathKeyFrame((float) args[0]));
 			break;
 		default:
 			System.err.println("Warning: Unknown visual " + visName);

@@ -35,6 +35,7 @@ import me.vinceh121.wanderer.clan.Amicability;
 import me.vinceh121.wanderer.clan.Clan;
 import me.vinceh121.wanderer.entity.AbstractEntity;
 import me.vinceh121.wanderer.entity.Prop;
+import me.vinceh121.wanderer.entity.plane.FireMissilePlane;
 import picocli.CommandLine.Command;
 import picocli.CommandLine.Option;
 
@@ -61,6 +62,7 @@ public class MapCommand implements Callable<Integer> {
 				Map.entry("assets/prototypes/lighthouses.json", Lighthouse.class),
 				Map.entry("assets/prototypes/islands.json", Island.class),
 				Map.entry("assets/prototypes/characters.json", CharacterW.class),
+				Map.entry("assets/prototypes/firemissilePlanes.json", FireMissilePlane.class),
 				Map.entry("assets/prototypes/props.json", Prop.class))) {
 			final ObjectNode node = (ObjectNode) mapper.readTree(Files.readAllBytes(Path.of(entry.getKey())));
 
@@ -223,6 +225,9 @@ public class MapCommand implements Callable<Integer> {
 			case "setdirection":
 				transform.rotate(Vector3.Y, new Vector3((float) cmdClass.getArguments()[0],
 						(float) cmdClass.getArguments()[1], (float) cmdClass.getArguments()[2]));
+				break;
+			case "setsymbolicname":
+				entityState.put("symbolicName", (String) cmdClass.getArguments()[0]);
 				break;
 			default:
 				System.out.print("U");
