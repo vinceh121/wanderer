@@ -34,6 +34,7 @@ import com.badlogic.gdx.math.Quaternion;
 import com.badlogic.gdx.math.Vector3;
 import com.fasterxml.jackson.core.type.TypeReference;
 
+import me.vinceh121.wanderer.JsonUtils;
 import me.vinceh121.wanderer.Preferences;
 import me.vinceh121.wanderer.WandererConstants;
 import me.vinceh121.wanderer.util.MathUtilsW;
@@ -51,7 +52,7 @@ public class SkyboxRenderer {
 
 	public void create() {
 		try {
-			this.skies.putAll(WandererConstants.MAPPER.readValue(Gdx.files.internal("skies.json").read(),
+			this.skies.putAll(JsonUtils.MAPPER.readValue(Gdx.files.internal("skies.json").read(),
 					new TypeReference<Map<String, SkyProperties>>() {
 					}));
 		} catch (final IOException e) {

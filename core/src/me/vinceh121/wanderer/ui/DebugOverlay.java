@@ -7,6 +7,7 @@ import com.badlogic.gdx.scenes.scene2d.ui.Table;
 import com.badlogic.gdx.utils.Align;
 import com.fasterxml.jackson.core.JsonProcessingException;
 
+import me.vinceh121.wanderer.JsonUtils;
 import me.vinceh121.wanderer.StoryWanderer;
 import me.vinceh121.wanderer.Wanderer;
 import me.vinceh121.wanderer.WandererConstants;
@@ -54,7 +55,7 @@ public class DebugOverlay extends Table {
 
 		if (this.game instanceof StoryWanderer) {
 			try {
-				this.txtPartState.setText("Part state: " + WandererConstants.MAPPER
+				this.txtPartState.setText("Part state: " + JsonUtils.MAPPER
 					.writeValueAsString(((StoryWanderer) this.game).getPart().getState()));
 			} catch (final JsonProcessingException e) {
 				throw new RuntimeException(e);

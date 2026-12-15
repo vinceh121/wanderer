@@ -10,8 +10,8 @@ import org.apache.logging.log4j.Logger;
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.files.FileHandle;
 
+import me.vinceh121.wanderer.JsonUtils;
 import me.vinceh121.wanderer.ScriptManager;
-import me.vinceh121.wanderer.WandererConstants;
 
 public class ModManager {
 	private static final Logger LOG = LogManager.getLogger(ModManager.class);
@@ -20,7 +20,7 @@ public class ModManager {
 	public void loadMods() throws IOException {
 		for (final FileHandle modFolder : Gdx.files.internal("mods").list()) {
 			final ModManifest manifest =
-					WandererConstants.MAPPER.readValue(modFolder.child("manifest.json").read(), ModManifest.class);
+					JsonUtils.MAPPER.readValue(modFolder.child("manifest.json").read(), ModManifest.class);
 
 			final Mod mod = new Mod();
 			mod.setManifest(manifest);

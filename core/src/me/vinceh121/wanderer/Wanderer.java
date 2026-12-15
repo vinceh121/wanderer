@@ -76,19 +76,19 @@ public class Wanderer extends ApplicationDelegate {
 	
 	private ConsoleHandler consoleHandler;
 
-	private Array<AbstractEntity> entities;
+	protected Array<AbstractEntity> entities;
 	/**
 	 * List of entities that have been added this current tick. To be moved to
 	 * normal entity list after they all ticked.
 	 */
 	private Array<AbstractEntity> toAdd, toRemove;
-	private Array<Clan> clans;
-	private Clan playerClan;
+	protected Array<Clan> clans;
+	protected Clan playerClan;
 
 	private DebugOverlay debugOverlay;
 	private boolean debugBullet = false, glxDebug = false, paused, audioEmittersDebug = false;
 
-	private IControllableEntity controlledEntity;
+	protected IControllableEntity controlledEntity;
 	/**
 	 * To store controlled entity before pause to remove control
 	 */
@@ -102,7 +102,7 @@ public class Wanderer extends ApplicationDelegate {
 	private CinematicController cinematicController;
 
 	private BlinkLabel messageLabel;
-	private ItemBar itemBar;
+	protected ItemBar itemBar;
 	private EnergyBar energyBar;
 	private LetterboxOverlay letterboxOverlay;
 	private Subtitle subtitle;
@@ -179,7 +179,7 @@ public class Wanderer extends ApplicationDelegate {
 					if (Wanderer.this.getDayDuration() == 15800f) {
 						Wanderer.this.setDayDuration(30f);
 						if (Wanderer.this.cinematicController != null) {
-							Wanderer.this.cinematicController.setRate(500);
+							Wanderer.this.cinematicController.setRate(2);
 						}
 					} else {
 						Wanderer.this.setDayDuration(15800f);
@@ -239,73 +239,6 @@ public class Wanderer extends ApplicationDelegate {
 
 		this.subtitle = new Subtitle();
 		this.graphicsManager.getStage().addActor(this.subtitle);
-
-		///// GAMEPLAY
-
-		final Random islandRng = new Random(69420L);
-		for (int i = 0; i < 300; i++) {
-			final float spread = 9000;
-			final Vector3 pos = new Vector3(islandRng.nextFloat() * spread, -160, islandRng.nextFloat() * spread)
-				.add(-7740 - spread / 2, 0, -5890 - spread / 2);
-			final Quaternion rot = new Quaternion(Vector3.Y, islandRng.nextFloat() * 360f);
-
-			final Prop isl = new Prop(this, PrototypeRegistry.getInstance().get("rock" + (islandRng.nextInt(7) + 1)));
-			isl.setTranslation(pos);
-			isl.rotate(rot);
-			this.addEntity(isl);
-		}
-
-		final BackpackArtifact backpack = new BackpackArtifact(this);
-		backpack.setTranslation(-5, 34, 10);
-		this.addEntity(backpack);
-
-		final LighthousePrototype lighthouseArtifactPrototype = PrototypeRegistry.getInstance().get("j_lighthouse01");
-
-		for (int i = 0; i < 3; i++) {
-			final AbstractArtifactEntity artifactEntity = new BuildingArtifactEntity(this, lighthouseArtifactPrototype);
-			artifactEntity.setTranslation(5, 34, 4 * i + 10);
-			this.addEntity(artifactEntity);
-		}
-
-		final EnergyArtefact energyEntity = new EnergyArtefact(this);
-		energyEntity.setTranslation(2, 34, 10);
-		this.addEntity(energyEntity);
-
-		this.playerClan = new Clan();
-		this.playerClan.setColor(Color.BLUE);
-		this.playerClan.setName("player clan");
-		this.playerClan.setMaxEnergy(100);
-		this.playerClan.setEnergy(50);
-		this.clans.add(this.playerClan);
-
-		final IslandPrototype firstIsland = PrototypeRegistry.getInstance().get("first_island");
-		final Island island = new Island(this, firstIsland);
-		island.setTranslation(-7740, -160, -5890);
-		this.addEntity(island);
-		this.playerClan.addMember(island);
-
-		final CharacterPrototype johnPrototype = PrototypeRegistry.getInstance().get("goliath");
-
-		final CharacterW john = new CharacterW(this, johnPrototype);
-		john.setSymbolicName("player");
-		john.setBeltSize(5);
-		john.setTranslation(0.1f, 50f, 0.1f);
-		john.setTranslation(-7740, -100, -5890);
-
-		this.itemBar.setCharacter(john);
-
-		this.playerClan.addMember(john);
-		this.addEntity(john);
-
-		this.setPlayerClan(this.playerClan);
-
-		this.controlEntity(john);
-
-		final NavigationWaypoint way = new NavigationWaypoint(this);
-		way.setTranslation(island.getTranslation().cpy().add(50, 0, 50));
-		way.setEnabled(true);
-		way.setLabel("1");
-		this.addEntity(way);
 	}
 
 	@Override
@@ -579,7 +512,7 @@ public class Wanderer extends ApplicationDelegate {
 		final Save save = this.saveStateless();
 
 		try (OutputStream out = dest.write(false)) {
-			WandererConstants.SAVE_MAPPER.writeValue(out, save);
+			JsonUtils.SAVE_MAPPER.writeValue(out, save);
 		}
 	}
 
@@ -604,17 +537,19 @@ public class Wanderer extends ApplicationDelegate {
 
 		final Array<ObjectNode> ents = new Array<>(this.entities.size);
 		for (final AbstractEntity e : this.entities) {
-			final ObjectNode n = WandererConstants.SAVE_MAPPER.createObjectNode();
+			final ObjectNode n = JsonUtils.SAVE_MAPPER.createObjectNode();
 			e.writeState(n);
 			ents.add(n);
 		}
+
 		mapW.setEntities(ents);
+
 		return mapW;
 	}
 
 	public void loadStateless(final FileHandle src) throws IOException {
 		try (InputStream in = src.read()) {
-			final Save sav = WandererConstants.SAVE_MAPPER.readValue(in, Save.class);
+			final Save sav = JsonUtils.SAVE_MAPPER.readValue(in, Save.class);
 			final MapW map = sav.getMap();
 			this.setTimeOfDay(sav.getTime());
 			this.loadMap(map);
@@ -654,7 +589,7 @@ public class Wanderer extends ApplicationDelegate {
 
 	public MapW loadMapFragment(final FileHandle fh) throws ReflectiveOperationException {
 		try (InputStream in = fh.read()) {
-			final MapW map = WandererConstants.MAPPER.readValue(in, MapW.class);
+			final MapW map = JsonUtils.MAPPER.readValue(in, MapW.class);
 			this.loadMapFragment(map);
 			return map;
 		} catch (final IOException e) {
@@ -668,15 +603,19 @@ public class Wanderer extends ApplicationDelegate {
 		for (final ObjectNode n : map.getEntities()) {
 			AbstractEntity ent = null;
 			final Class<?> cls = Class.forName(n.get("@class").asText());
+			System.out.println(cls);
+
 			for (final Constructor<?> c : cls.getConstructors()) {
+				System.out.println(c);
 				if (c.getParameterTypes().length == 2 && c.getParameterTypes()[0] == Wanderer.class
 						&& IPrototype.class.isAssignableFrom(c.getParameterTypes()[1])) {
-					if (n.get("prototype") == null) {
+					if (!n.has("prototype") || n.get("prototype").isNull()) {
 						Wanderer.LOG.error(
 								"Entity {} has constructor w/ prototype but save is missing prototype property",
 								cls);
 						continue;
 					}
+
 					ent = (AbstractEntity) c.newInstance(this,
 							PrototypeRegistry.getInstance().get(n.get("prototype").asText()));
 					break;
@@ -685,12 +624,15 @@ public class Wanderer extends ApplicationDelegate {
 					break;
 				}
 			}
+
 			if (ent == null) {
 				throw new IllegalStateException("Couldn't deserialize entity " + n.toPrettyString());
 			}
+
 			ent.readState(n);
 			this.addEntity(ent);
 		}
+
 		if (map.getClans() != null) {
 			this.clans.addAll(map.getClans());
 		}
@@ -698,7 +640,7 @@ public class Wanderer extends ApplicationDelegate {
 
 	public void startCinematic(final FileHandle fh) throws IOException {
 		final List<CinematicData> datas =
-				WandererConstants.MAPPER.readValue(fh.read(), new TypeReference<List<CinematicData>>() {
+				JsonUtils.MAPPER.readValue(fh.read(), new TypeReference<List<CinematicData>>() {
 				});
 		this.startCinematic(datas);
 	}

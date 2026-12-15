@@ -57,6 +57,7 @@ public class AttributeDeserializer extends StdDeserializer<Attribute> {
 		} else if (TiledMaterialAttribute.class.getSimpleName().equals(clazz)
 				&& TiledMaterialAttribute.TiledMaterialAlias.equals(type)) {
 			final String textureName = n.get("texture").asText();
+
 			if (!WandererConstants.ASSET_MANAGER.isLoaded(textureName, Texture.class)) {
 				AttributeDeserializer.LOG.error("Hot-loading TiledMaterial texture {}", textureName);
 				WandererConstants.ASSET_MANAGER.load(textureName, Texture.class);

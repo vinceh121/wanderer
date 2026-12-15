@@ -27,6 +27,7 @@ part.setPartStart(() => {
 	});
 
 	loadMapFragment("./fragIntro.json");
+	loadMapFragment("./intro.json");
 	playCinematic("./cinIntro.json").addEventListener("over", () => {
 		console.log("over");
 	});

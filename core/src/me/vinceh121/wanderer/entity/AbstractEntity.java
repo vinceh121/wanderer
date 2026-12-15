@@ -26,6 +26,7 @@ import com.fasterxml.jackson.databind.node.ObjectNode;
 
 import me.vinceh121.wanderer.ID;
 import me.vinceh121.wanderer.ISaveable;
+import me.vinceh121.wanderer.JsonUtils;
 import me.vinceh121.wanderer.Wanderer;
 import me.vinceh121.wanderer.WandererConstants;
 import me.vinceh121.wanderer.event.Event;
@@ -542,7 +543,7 @@ public abstract class AbstractEntity implements Disposable, ISaveable {
 			this.id = new ID(node.required("id").asInt());
 		}
 		if (node.has("transform")) {
-			this.setTransform(WandererConstants.MAPPER.convertValue(node.get("transform"), Matrix4.class));
+			this.setTransform(JsonUtils.MAPPER.convertValue(node.get("transform"), Matrix4.class));
 		}
 		if (node.has("mass")) {
 			this.setMass(node.get("mass").floatValue());
