@@ -1,0 +1,3 @@
+# AI Policy
+
+This project does not allow the use of generative AI, whether it be LLMs, image generation or transformation, ...
