@@ -1,0 +1,58 @@
+{
+	"p_shark_cin": {
+		"collisionModel": "orig/p_shark_cin.n/collide.obj",
+		"maxTurboTime": 1.5,
+		"targetSearchDistance": 750,
+		"engineSound": "orig/lib/sound/fetteduese.wav",
+		"turboSound": "orig/lib/sound/fetteduese.wav",
+		"explosionSound": "orig/lib/sound/fetteex2.wav",
+		"normal": {
+			"minSpeed": 40,
+			"maxSpeed": 70,
+			"acceleration": 3.5,
+			"decceleration": 5,
+			"maxPitch": 70,
+			"pitchSpeed": 1.5,
+			"maxYaw": 127,
+			"yawSpeed": 0.8,
+			"maxRoll": 70,
+			"rollTime": 0.4
+		},
+		"turbo": {
+			"minSpeed": 400,
+			"maxSpeed": 400,
+			"acceleration": 2,
+			"decceleration": 5,
+			"maxPitch": 70,
+			"pitchSpeed": 3.5,
+			"maxYaw": 80,
+			"yawSpeed": 3.5,
+			"maxRoll": 70,
+			"rollTime": 3.5
+		},
+		"displayModels": [
+			{
+				"displayModel": "orig/p_shark_cin.n/shark.obj",
+				"displayTexture": "orig/p_shark_cin.n/texture_2alpha_2.ktx"
+			}
+		],
+		"explosionParts": [
+			{
+				"displayModel": "orig/p_shark_cin.n/debris_back.obj",
+				"displayTexture": "orig/p_shark_cin.n/texturenone.ktx"
+			},
+			{
+				"displayModel": "orig/p_shark_cin.n/debris_engine.obj",
+				"displayTexture": "orig/p_shark_cin.n/texturenone.ktx"
+			},
+			{
+				"displayModel": "orig/p_shark_cin.n/debris_left.obj",
+				"displayTexture": "orig/p_shark_cin.n/texturenone.ktx"
+			},
+			{
+				"displayModel": "orig/p_shark_cin.n/debris_right.obj",
+				"displayTexture": "orig/p_shark_cin.n/texturenone.ktx"
+			}
+		]
+	}
+}
