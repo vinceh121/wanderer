@@ -225,8 +225,11 @@ public class MapCommand implements Callable<Integer> {
 						(float) cmdClass.getArguments()[2]);
 				break;
 			case "setdirection":
-				transform.rotate(Vector3.Y, new Vector3((float) cmdClass.getArguments()[0],
-						(float) cmdClass.getArguments()[1], (float) cmdClass.getArguments()[2]));
+				final Vector3 direction = new Vector3((float) cmdClass.getArguments()[0],
+						(float) cmdClass.getArguments()[1], (float) cmdClass.getArguments()[2]).nor();
+//				assert direction.isUnit() || direction.isZero() : "Direction vector %s isn't unit".formatted(direction);
+
+				transform.rotateTowardDirection(direction, Vector3.Y).rotate(Vector3.X, -90).rotate(Vector3.Y, 180);
 				break;
 			case "setsymbolicname":
 				entityState.put("symbolicName", (String) cmdClass.getArguments()[0]);

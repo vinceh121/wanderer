@@ -59,7 +59,7 @@ public abstract class AbstractEntity implements Disposable, ISaveable {
 	public void updatePhysics(final btDiscreteDynamicsWorld world) {
 		// if we have a (manually-)defined body, copy transform subtract collision
 		// offset from bullet's transform
-		if (this.collideObject != null && !this.collideObject.isStaticOrKinematicObject()) {
+		if (this.collideObject != null && !this.collideObject.isDisposed() && !this.collideObject.isStaticOrKinematicObject()) {
 			final Matrix4 colTransform = this.collideObject.getWorldTransform();
 			final Vector3 colTranslation = new Vector3();
 			colTransform.getTranslation(colTranslation);

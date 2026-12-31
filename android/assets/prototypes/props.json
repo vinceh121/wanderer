@@ -63,5 +63,75 @@
 		"displayModel": "orig/flieger01.n/flieger01.obj",
 		"collideModel": "orig/flieger01.n/collide.obj",
 		"texture": "orig/flieger01.n/texturealpha.ktx"
+	},
+	"r_ruin1": {
+		"displayModel": "orig/r_ruin1.n/model.obj",
+		"collideModel": "orig/r_ruin1.n/collide.obj",
+		"texture": "orig/lib/textures/ruine01none.ktx"
+	},
+	"island_fels1": {
+		"displayModel": "orig/island_fels1.n/defaultshape.obj",
+		"collideModel": "orig/island_fels1.n/collide.obj",
+		"texture": "orig/lib/textures/island_fels_texturenone.ktx"
+	},
+	"island_fels07": {
+		"displayModel": "orig/island_fels07.n/island_fels0shape7.obj",
+		"collideModel": "orig/island_fels07.n/collide.obj",
+		"texture": "orig/lib/textures/island_fels_texturenone.ktx"
+	},
+	"island_c2p8_1": {
+		"displayModel": "orig/island_c2p8_1.n/terrain.obj",
+		"collideModel": "orig/island_c2p8_1.n/collide.obj",
+		"texture": "orig/island_c2p8_1.n/texturenone.ktx"
+	},
+	"island_c2p8_2": {
+		"displayModel": "orig/island_c2p8_2.n/terrain.obj",
+		"collideModel": "orig/island_c2p8_2.n/collide.obj",
+		"texture": "orig/island_c2p8_2.n/texturenone.ktx"
+	},
+	"island_c2p8_3": {
+		"displayModel": "orig/island_c2p8_3.n/terrain.obj",
+		"collideModel": "orig/island_c2p8_3.n/collide.obj",
+		"texture": "orig/island_c2p8_3.n/texturenone.ktx"
+	},
+	"island_c2p8_4": {
+		"displayModel": "orig/island_c2p8_4.n/terrain.obj",
+		"collideModel": "orig/island_c2p8_4.n/collide.obj",
+		"texture": "orig/island_c2p8_4.n/texturenone.ktx"
+	},
+	"island_c2p8_5": {
+		"displayModel": "orig/island_c2p8_5.n/terrain.obj",
+		"collideModel": "orig/island_c2p8_5.n/collide.obj",
+		"texture": "orig/island_c2p8_5.n/texturenone.ktx"
+	},
+	"island26": {
+		"displayModel": "orig/island26.n/terrain.obj",
+		"collideModel": "orig/island26.n/collide.obj",
+		"texture": "orig/island26.n/texturenone.ktx"
+	},
+	"a_rock03": {
+		"displayModel": "orig/a_rock03.n/model.obj",
+		"collideModel": "orig/a_rock03.n/collide.obj",
+		"texture": "orig/a_rock03.n/a_rocknone.ktx"
+	},
+	"r_ruin2": {
+		"displayModel": "orig/r_ruin2.n/model.obj",
+		"collideModel": "orig/r_ruin2.n/collide.obj",
+		"texture": "orig/lib/textures/ruine01none.ktx"
+	},
+	"r_ruin3": {
+		"displayModel": "orig/r_ruin3.n/model.obj",
+		"collideModel": "orig/r_ruin3.n/collide.obj",
+		"texture": "orig/lib/textures/ruine01none.ktx"
+	},
+	"r_bogenkaputt": {
+		"displayModel": "orig/r_bogenkaputt.n/model.obj",
+		"collideModel": "orig/r_bogenkaputt.n/collide.obj",
+		"texture": "orig/lib/textures/ruine01none.ktx"
+	},
+	"r2_wallkaputtr": {
+		"displayModel": "orig/r2_wallkaputtr.n/defaultshape.obj",
+		"collideModel": "orig/r2_wallkaputtr.n/collide.obj",
+		"texture": "orig/lib/textures/ruine01none.ktx"
 	}
 }
