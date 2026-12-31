@@ -13,7 +13,9 @@ import java.util.Map.Entry;
 import java.util.concurrent.Callable;
 
 import com.badlogic.gdx.graphics.Color;
+import com.badlogic.gdx.math.MathUtils;
 import com.badlogic.gdx.math.Matrix4;
+import com.badlogic.gdx.math.Quaternion;
 import com.badlogic.gdx.math.Vector3;
 import com.badlogic.gdx.utils.Array;
 import com.fasterxml.jackson.core.type.TypeReference;
@@ -74,10 +76,10 @@ public class MapCommand implements Callable<Integer> {
 			}
 		}
 
-		final Map<String, String> aliases = mapper.readValue(
-				Files.readAllBytes(Path.of(".", "assets", "prototypes", "aliases.json")),
-				new TypeReference<Map<String, String>>() {
-				});
+		final Map<String, String> aliases =
+				mapper.readValue(Files.readAllBytes(Path.of(".", "assets", "prototypes", "aliases.json")),
+						new TypeReference<Map<String, String>>() {
+						});
 
 		for (final String alias : aliases.keySet()) {
 			this.prototypes.put(alias, this.prototypes.get(aliases.get(alias)));
@@ -170,7 +172,9 @@ public class MapCommand implements Callable<Integer> {
 				break;
 			case "setclancolor":
 				this.currentClan.setColor(new Color((float) cmdClass.getArguments()[0],
-						(float) cmdClass.getArguments()[1], (float) cmdClass.getArguments()[2], 0));
+						(float) cmdClass.getArguments()[1],
+						(float) cmdClass.getArguments()[2],
+						0));
 				break;
 			case "setasuser":
 			case "setnoticeenergy":
@@ -221,15 +225,14 @@ public class MapCommand implements Callable<Integer> {
 
 			switch (cmdClass.getPrototype().getName()) {
 			case "setposition":
-				transform.setTranslation((float) cmdClass.getArguments()[0], (float) cmdClass.getArguments()[1],
+				transform.setTranslation((float) cmdClass.getArguments()[0],
+						(float) cmdClass.getArguments()[1],
 						(float) cmdClass.getArguments()[2]);
 				break;
 			case "setdirection":
-				final Vector3 direction = new Vector3((float) cmdClass.getArguments()[0],
-						(float) cmdClass.getArguments()[1], (float) cmdClass.getArguments()[2]).nor();
-//				assert direction.isUnit() || direction.isZero() : "Direction vector %s isn't unit".formatted(direction);
-
-				transform.rotateTowardDirection(direction, Vector3.Y).rotate(Vector3.X, -90).rotate(Vector3.Y, 180);
+				transform.rotate(new Quaternion().setEulerAngles((float) cmdClass.getArguments()[1],
+						(float) cmdClass.getArguments()[2],
+						(float) cmdClass.getArguments()[0]));
 				break;
 			case "setsymbolicname":
 				entityState.put("symbolicName", (String) cmdClass.getArguments()[0]);

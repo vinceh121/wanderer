@@ -255,7 +255,7 @@ public abstract class AbstractEntity implements Disposable, ISaveable {
 	}
 
 	protected void updateTransform() {
-		if (this.collideObject != null) {
+		if (this.collideObject != null && !this.collideObject.isDisposed()) {
 			if (this.collideObject.isStaticObject()) {
 				this.collideObject.setWorldTransform(this.transform);
 			} else {
