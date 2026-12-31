@@ -18,9 +18,6 @@ public class ParticleEmitter {
 	private ParticleEffect delegate;
 	private String particle;
 
-	public ParticleEmitter() {
-	}
-
 	public ParticleEmitter(final ParticleSystem system, final String particle) {
 		this.system = system;
 		this.particle = particle;
