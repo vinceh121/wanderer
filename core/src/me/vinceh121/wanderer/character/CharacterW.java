@@ -160,14 +160,14 @@ public class CharacterW extends AbstractLivingControllableEntity {
 		
 		final ShapeRenderer shape = this.game.getGraphicsManager().getDebugShapeRenderer();
 
-		if (shape.isDrawing()) {
-			shape.setColor(Color.GREEN);
-			shape.line(this.getTranslation(), this.getTranslation().add(1, 0, 0));
-			shape.setColor(Color.RED);
-			shape.line(this.getTranslation(), this.getTranslation().add(0, 1, 0));
-			shape.setColor(Color.BLUE);
-			shape.line(this.getTranslation(), this.getTranslation().add(0, 0, 1));
-		}
+//		if (shape.isDrawing()) {
+//			shape.setColor(Color.GREEN);
+//			shape.line(this.getTranslation(), this.getTranslation().add(1, 0, 0));
+//			shape.setColor(Color.RED);
+//			shape.line(this.getTranslation(), this.getTranslation().add(0, 1, 0));
+//			shape.setColor(Color.BLUE);
+//			shape.line(this.getTranslation(), this.getTranslation().add(0, 0, 1));
+//		}
 	}
 
 	private void moveCamera() {
